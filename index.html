@@ -1,0 +1,582 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Agency AI — Content Intelligence for Real Estate</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body { font-family: 'DM Sans', sans-serif; background: #0a0a08; color: #f0ead8; overflow-x: hidden; }
+
+  /* HERO */
+  .hero { min-height: 100vh; display: grid; grid-template-columns: 1fr 1fr; }
+  .hero-left { background: #0a0a08; display: flex; flex-direction: column; justify-content: center; padding: 80px 60px 80px 80px; position: relative; border-right: 1px solid #2a2a24; }
+  .hero-left::before { content: ''; position: absolute; inset: 0; background: radial-gradient(ellipse at 20% 60%, rgba(200,153,58,0.07) 0%, transparent 60%); pointer-events: none; }
+  .hero-eyebrow { font-size: 11px; letter-spacing: 3px; text-transform: uppercase; color: #c8993a; margin-bottom: 28px; opacity: 0; animation: fadeUp 0.8s 0.2s forwards; }
+  .hero-title { font-family: 'Playfair Display', serif; font-size: clamp(42px, 4.5vw, 68px); line-height: 1.05; color: #f0ead8; margin-bottom: 28px; opacity: 0; animation: fadeUp 0.8s 0.4s forwards; }
+  .hero-title em { font-style: italic; color: #e8c97a; }
+  .hero-sub { font-size: 17px; line-height: 1.7; color: rgba(240,234,216,0.55); max-width: 420px; margin-bottom: 48px; font-weight: 300; opacity: 0; animation: fadeUp 0.8s 0.6s forwards; }
+  .hero-cta-group { display: flex; gap: 16px; flex-wrap: wrap; opacity: 0; animation: fadeUp 0.8s 0.8s forwards; }
+  .btn-primary { display: inline-block; padding: 16px 36px; background: #c8993a; color: #0a0a08; font-weight: 600; font-size: 14px; letter-spacing: 0.5px; text-decoration: none; transition: background 0.2s, transform 0.2s; }
+  .btn-primary:hover { background: #e8c97a; transform: translateY(-2px); }
+  .btn-ghost { display: inline-block; padding: 16px 36px; background: transparent; color: rgba(240,234,216,0.55); font-size: 14px; letter-spacing: 0.5px; text-decoration: none; border: 1px solid #2a2a24; transition: border-color 0.2s, color 0.2s; }
+  .btn-ghost:hover { border-color: #c8993a; color: #c8993a; }
+  .hero-right { background: #111110; display: flex; align-items: center; justify-content: center; padding: 80px; position: relative; }
+  .hero-right::before { content: ''; position: absolute; inset: 0; background: radial-gradient(ellipse at 80% 40%, rgba(200,153,58,0.05) 0%, transparent 60%); pointer-events: none; }
+  .hero-visual { position: relative; width: 100%; max-width: 420px; opacity: 0; animation: fadeIn 1.2s 1s forwards; }
+  .terminal-card { background: #1a1a17; border: 1px solid #2a2a24; overflow: hidden; box-shadow: 0 40px 80px rgba(0,0,0,0.7); }
+  .terminal-bar { background: #0f0f0d; padding: 12px 16px; display: flex; gap: 8px; align-items: center; border-bottom: 1px solid #2a2a24; }
+  .dot { width: 12px; height: 12px; border-radius: 50%; }
+  .dot-r { background: #3a2020; } .dot-y { background: #3a3020; } .dot-g { background: #1a3a20; }
+  .terminal-title { font-size: 11px; color: rgba(200,153,58,0.35); margin-left: 8px; font-family: monospace; letter-spacing: 1px; }
+  .terminal-body { padding: 24px; font-family: 'Courier New', monospace; font-size: 13px; line-height: 1.9; }
+  .t-prompt { color: #c8993a; } .t-cmd { color: #f0ead8; } .t-out { color: rgba(240,234,216,0.5); } .t-highlight { color: #7dd9a8; }
+  .t-cursor { display: inline-block; width: 8px; height: 14px; background: #c8993a; vertical-align: middle; animation: blink 1s infinite; }
+  .floating-badge { position: absolute; background: #c8993a; color: #0a0a08; padding: 10px 18px; font-size: 12px; font-weight: 600; box-shadow: 0 8px 32px rgba(200,153,58,0.3); }
+  .badge-1 { top: -20px; right: -16px; animation: float 3s 0.5s ease-in-out infinite alternate; }
+  .badge-2 { bottom: -16px; left: -16px; animation: float 3s 1.2s ease-in-out infinite alternate; }
+
+  /* PROBLEM BAR */
+  .problem-bar { background: #c8993a; color: #0a0a08; padding: 20px 80px; display: flex; align-items: center; gap: 16px; font-size: 14px; font-weight: 500; }
+  .problem-bar strong { font-weight: 700; }
+
+  /* SECTIONS */
+  section { padding: 100px 80px; }
+  .section-eyebrow { font-size: 11px; letter-spacing: 3px; text-transform: uppercase; color: #c8993a; margin-bottom: 16px; }
+  .section-title { font-family: 'Playfair Display', serif; font-size: clamp(32px, 3.5vw, 52px); line-height: 1.1; margin-bottom: 20px; color: #f0ead8; }
+  .section-sub { font-size: 17px; line-height: 1.7; color: rgba(240,234,216,0.55); max-width: 560px; font-weight: 300; }
+
+  /* HOW IT WORKS */
+  .how-section { background: #111110; border-top: 1px solid #2a2a24; border-bottom: 1px solid #2a2a24; }
+  .how-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 80px; align-items: start; margin-top: 60px; }
+  .step-list { display: flex; flex-direction: column; }
+  .step-item { display: flex; gap: 24px; padding: 28px 0; border-bottom: 1px solid #2a2a24; transition: all 0.2s; }
+  .step-item:first-child { border-top: 1px solid #2a2a24; }
+  .step-item:hover .step-number { background: #c8993a; color: #0a0a08; border-color: #c8993a; }
+  .step-number { width: 40px; height: 40px; border-radius: 50%; border: 1.5px solid #2a2a24; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 500; flex-shrink: 0; transition: all 0.2s; color: rgba(240,234,216,0.4); }
+  .step-content h4 { font-family: 'Playfair Display', serif; font-size: 18px; margin-bottom: 6px; color: #f0ead8; }
+  .step-content p { font-size: 14px; line-height: 1.6; color: rgba(240,234,216,0.55); font-weight: 300; }
+  .how-visual { background: #0a0a08; border: 1px solid #2a2a24; padding: 36px; position: sticky; top: 40px; }
+  .brand-pill { display: inline-flex; align-items: center; gap: 10px; background: rgba(200,153,58,0.12); border: 1px solid rgba(200,153,58,0.3); padding: 10px 18px; border-radius: 40px; color: #e8c97a; font-size: 13px; margin-bottom: 28px; }
+  .brand-dot { width: 8px; height: 8px; border-radius: 50%; background: #c8993a; animation: pulse 2s infinite; }
+  .output-preview { background: rgba(200,153,58,0.04); border: 1px solid rgba(200,153,58,0.15); padding: 20px; margin-bottom: 16px; }
+  .output-label { font-size: 10px; letter-spacing: 2px; text-transform: uppercase; color: rgba(200,153,58,0.5); margin-bottom: 12px; }
+  .output-text { font-size: 13px; line-height: 1.7; color: rgba(240,234,216,0.6); font-weight: 300; }
+
+  /* CORE FEATURES */
+  .features-section { background: #0a0a08; }
+  .features-header { display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: 60px; flex-wrap: wrap; gap: 24px; }
+  .features-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1px; background: #2a2a24; }
+  .feature-card { background: #111110; padding: 36px 28px; transition: background 0.25s; position: relative; overflow: hidden; }
+  .feature-card:hover { background: #1a1a17; }
+  .feature-card::before { content: ''; position: absolute; top: 0; left: 0; width: 100%; height: 2px; background: #c8993a; transform: scaleX(0); transform-origin: left; transition: transform 0.3s; }
+  .feature-card:hover::before { transform: scaleX(1); }
+  .feature-icon { font-size: 24px; margin-bottom: 16px; display: block; }
+  .feature-card h3 { font-family: 'Playfair Display', serif; font-size: 18px; margin-bottom: 10px; color: #f0ead8; }
+  .feature-card p { font-size: 13px; line-height: 1.7; color: rgba(240,234,216,0.55); font-weight: 300; }
+  .feature-tag { display: inline-block; margin-top: 14px; font-size: 10px; letter-spacing: 1.5px; text-transform: uppercase; color: #c8993a; }
+
+  /* UPSELL SECTION */
+  .upsell-section { background: #111110; border-top: 1px solid #2a2a24; }
+  .upsell-intro { display: grid; grid-template-columns: 1fr 1fr; gap: 80px; align-items: start; margin-bottom: 64px; }
+  .upsell-badge { display: inline-block; background: rgba(200,153,58,0.12); border: 1px solid rgba(200,153,58,0.3); color: #c8993a; font-size: 11px; letter-spacing: 2px; text-transform: uppercase; padding: 8px 16px; margin-bottom: 24px; }
+
+  .upsell-category { margin-bottom: 48px; }
+  .upsell-cat-label { font-size: 10px; letter-spacing: 3px; text-transform: uppercase; color: rgba(240,234,216,0.3); margin-bottom: 20px; padding-bottom: 12px; border-bottom: 1px solid #2a2a24; }
+  .upsell-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 1px; background: #2a2a24; }
+
+  .upsell-card { background: #0a0a08; padding: 28px 24px; transition: background 0.2s; position: relative; overflow: hidden; }
+  .upsell-card:hover { background: #1a1a17; }
+  .upsell-card::after { content: '+'; position: absolute; top: 20px; right: 20px; font-size: 18px; color: rgba(200,153,58,0.2); transition: color 0.2s; }
+  .upsell-card:hover::after { color: #c8993a; }
+  .upsell-card h4 { font-family: 'Playfair Display', serif; font-size: 16px; color: #f0ead8; margin-bottom: 6px; }
+  .upsell-card p { font-size: 12px; color: rgba(240,234,216,0.45); font-weight: 300; }
+
+  /* color tints per category */
+  .cat-client .upsell-card { border-left: 2px solid rgba(200,153,58,0.25); }
+  .cat-client .upsell-card:hover { border-left-color: #c8993a; }
+  .cat-agent .upsell-card { border-left: 2px solid rgba(147,112,219,0.25); }
+  .cat-agent .upsell-card:hover { border-left-color: rgba(147,112,219,0.8); }
+  .cat-marketing .upsell-card { border-left: 2px solid rgba(205,133,63,0.25); }
+  .cat-marketing .upsell-card:hover { border-left-color: rgba(205,133,63,0.8); }
+  .cat-ops .upsell-card { border-left: 2px solid rgba(64,164,172,0.25); }
+  .cat-ops .upsell-card:hover { border-left-color: rgba(64,164,172,0.8); }
+
+  .upsell-columns { display: grid; grid-template-columns: 1fr 1fr; gap: 48px; }
+
+  /* PRICING */
+  .pricing-section { background: #0a0a08; border-top: 1px solid #2a2a24; }
+  .pricing-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1px; background: #2a2a24; margin-top: 60px; }
+  .pricing-card { background: #111110; padding: 48px 40px; position: relative; transition: background 0.2s; }
+  .pricing-card:hover { background: #1a1a17; }
+  .pricing-card.featured { background: #c8993a; }
+  .pricing-card.featured:hover { background: #e8c97a; }
+  .plan-name { font-size: 11px; letter-spacing: 3px; text-transform: uppercase; color: rgba(240,234,216,0.5); margin-bottom: 20px; }
+  .pricing-card.featured .plan-name { color: rgba(0,0,0,0.5); }
+  .plan-price { font-family: 'Playfair Display', serif; font-size: 52px; line-height: 1; margin-bottom: 4px; color: #f0ead8; }
+  .pricing-card.featured .plan-price { color: #0a0a08; }
+  .plan-price sup { font-size: 22px; vertical-align: super; }
+  .plan-period { font-size: 13px; color: rgba(240,234,216,0.5); margin-bottom: 32px; }
+  .pricing-card.featured .plan-period { color: rgba(0,0,0,0.5); }
+  .plan-desc { font-size: 14px; line-height: 1.6; color: rgba(240,234,216,0.55); margin-bottom: 32px; font-weight: 300; }
+  .pricing-card.featured .plan-desc { color: rgba(0,0,0,0.65); }
+  .plan-features { list-style: none; display: flex; flex-direction: column; gap: 12px; margin-bottom: 40px; }
+  .plan-features li { font-size: 14px; display: flex; gap: 12px; align-items: flex-start; color: rgba(240,234,216,0.7); }
+  .plan-features li::before { content: '✓'; color: #c8993a; font-weight: 700; flex-shrink: 0; margin-top: 1px; }
+  .pricing-card.featured .plan-features li { color: rgba(0,0,0,0.8); }
+  .pricing-card.featured .plan-features li::before { color: #0a0a08; }
+  .btn-plan { display: block; width: 100%; padding: 16px; text-align: center; font-size: 14px; font-weight: 500; cursor: pointer; border: none; transition: all 0.2s; letter-spacing: 0.5px; text-decoration: none; }
+  .btn-plan-ghost { background: transparent; color: rgba(240,234,216,0.6); border: 1px solid #2a2a24; }
+  .btn-plan-ghost:hover { border-color: #c8993a; color: #c8993a; }
+  .btn-plan-dark { background: #0a0a08; color: #f0ead8; border: none; }
+  .btn-plan-dark:hover { background: #000; }
+  .featured-badge { position: absolute; top: 20px; right: 20px; background: #0a0a08; color: #c8993a; font-size: 10px; letter-spacing: 2px; text-transform: uppercase; padding: 6px 12px; }
+
+  /* WHY */
+  .why-section { background: #111110; border-top: 1px solid #2a2a24; }
+  .why-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 80px; align-items: center; margin-top: 60px; }
+  .stat-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1px; background: #2a2a24; }
+  .stat-card { background: #0a0a08; padding: 36px 32px; }
+  .stat-num { font-family: 'Playfair Display', serif; font-size: 44px; color: #c8993a; line-height: 1; margin-bottom: 8px; }
+  .stat-label { font-size: 14px; color: rgba(240,234,216,0.55); font-weight: 300; line-height: 1.5; }
+  .why-points { display: flex; flex-direction: column; gap: 32px; }
+  .why-point h4 { font-family: 'Playfair Display', serif; font-size: 20px; margin-bottom: 8px; color: #f0ead8; }
+  .why-point p { font-size: 14px; line-height: 1.7; color: rgba(240,234,216,0.55); font-weight: 300; }
+
+  /* CTA BAND */
+  .cta-band { background: #c8993a; padding: 80px; text-align: center; }
+  .cta-band h2 { font-family: 'Playfair Display', serif; font-size: clamp(28px, 3vw, 44px); color: #0a0a08; margin-bottom: 16px; }
+  .cta-band p { font-size: 16px; color: rgba(0,0,0,0.6); margin-bottom: 36px; font-weight: 300; max-width: 480px; margin-left: auto; margin-right: auto; }
+  .btn-black { display: inline-block; padding: 18px 48px; background: #0a0a08; color: #c8993a; font-size: 15px; font-weight: 600; text-decoration: none; letter-spacing: 0.5px; transition: background 0.2s, transform 0.2s; }
+  .btn-black:hover { background: #1a1a17; transform: translateY(-2px); }
+
+  /* FOOTER */
+  footer { background: #0a0a08; border-top: 1px solid #2a2a24; color: rgba(240,234,216,0.5); padding: 60px 80px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 24px; }
+  .footer-brand { font-family: 'Playfair Display', serif; font-size: 22px; color: #f0ead8; }
+  .footer-brand span { color: #c8993a; }
+
+  /* ANIMATIONS */
+  @keyframes fadeUp { from { opacity: 0; transform: translateY(24px); } to { opacity: 1; transform: translateY(0); } }
+  @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+  @keyframes float { from { transform: translateY(0); } to { transform: translateY(-8px); } }
+  @keyframes blink { 0%, 100% { opacity: 1; } 50% { opacity: 0; } }
+  @keyframes pulse { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.5; transform: scale(0.8); } }
+
+  /* RESPONSIVE */
+  @media (max-width: 1024px) {
+    .features-grid { grid-template-columns: repeat(2, 1fr); }
+  }
+  @media (max-width: 900px) {
+    .hero { grid-template-columns: 1fr; }
+    .hero-left { padding: 80px 40px 60px; border-right: none; border-bottom: 1px solid #2a2a24; }
+    .hero-right { padding: 60px 40px; }
+    .how-grid, .why-grid, .upsell-intro, .upsell-columns { grid-template-columns: 1fr; gap: 48px; }
+    .features-grid, .pricing-grid { grid-template-columns: 1fr; }
+    section { padding: 80px 40px; }
+    .problem-bar { padding: 20px 40px; }
+    .cta-band { padding: 60px 40px; }
+    footer { padding: 48px 40px; flex-direction: column; align-items: flex-start; }
+    .how-visual { position: static; }
+    .upsell-grid { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-left">
+    <p class="hero-eyebrow">Agency AI — Real Estate Content System</p>
+    <h1 class="hero-title">Your brand voice.<br><em>Every listing.</em><br>On autopilot.</h1>
+    <p class="hero-sub">A done-for-you AI content engine that writes listings, social posts, lead follow-ups, and market reports — all sounding exactly like you.</p>
+    <div class="hero-cta-group">
+      <a href="mailto:vivalancsweert@gmail.com?subject=Agency AI — I want to set up my system" class="btn-primary">Get Started</a>
+      <a href="#features" class="btn-ghost">Explore Features</a>
+    </div>
+  </div>
+  <div class="hero-right">
+    <div class="hero-visual">
+      <div class="terminal-card">
+        <div class="terminal-bar">
+          <div class="dot dot-r"></div><div class="dot dot-y"></div><div class="dot dot-g"></div>
+          <span class="terminal-title">agency-tools.py</span>
+        </div>
+        <div class="terminal-body">
+          <div><span class="t-prompt">$</span><span class="t-cmd"> python agency-tools.py</span></div>
+          <div><span class="t-out">Loading brand voice... </span><span class="t-highlight">✓ done</span></div>
+          <div>&nbsp;</div>
+          <div><span class="t-out">1. Write listing (EN + ES)</span></div>
+          <div><span class="t-out">2. Create social posts</span></div>
+          <div><span class="t-out">3. Lead follow-up</span></div>
+          <div><span class="t-out">4. Email sequence</span></div>
+          <div><span class="t-out">5. Market report</span></div>
+          <div><span class="t-out">6. Full listing kit</span></div>
+          <div>&nbsp;</div>
+          <div><span class="t-prompt">→</span><span class="t-highlight"> Output saved to /listings/</span> <span class="t-cursor"></span></div>
+        </div>
+      </div>
+      <div class="floating-badge badge-1">✦ Bilingual Ready</div>
+      <div class="floating-badge badge-2">✦ Brand-Matched Copy</div>
+    </div>
+  </div>
+</section>
+
+<!-- PROBLEM BAR -->
+<div class="problem-bar">
+  <span>⚡</span>
+  <p>Real estate agents spend <strong>6–10 hours/week</strong> on content that could be generated in minutes — <strong>without losing their voice.</strong></p>
+</div>
+
+<!-- HOW IT WORKS -->
+<section class="how-section">
+  <p class="section-eyebrow">The System</p>
+  <h2 class="section-title">One brand file.<br>Infinite on-brand content.</h2>
+  <p class="section-sub">Agency AI is a custom AI system built around your agency's unique voice — not generic templates.</p>
+  <div class="how-grid">
+    <div class="step-list">
+      <div class="step-item">
+        <div class="step-number">01</div>
+        <div class="step-content">
+          <h4>We configure your brand file</h4>
+          <p>Your tone, language rules, audience personas, and agency identity are encoded once into a master brand brain.</p>
+        </div>
+      </div>
+      <div class="step-item">
+        <div class="step-number">02</div>
+        <div class="step-content">
+          <h4>You input property details</h4>
+          <p>Drop in specs, location, price, and a few notes. The system handles the rest — description, posts, follow-ups.</p>
+        </div>
+      </div>
+      <div class="step-item">
+        <div class="step-number">03</div>
+        <div class="step-content">
+          <h4>AI writes in your voice</h4>
+          <p>Every output sounds like your agency wrote it. Not ChatGPT. Not a template. You — at your best.</p>
+        </div>
+      </div>
+      <div class="step-item">
+        <div class="step-number">04</div>
+        <div class="step-content">
+          <h4>Outputs saved and ready</h4>
+          <p>Content drops into organized folders — listings, social, leads, reports — ready to copy, paste, or send.</p>
+        </div>
+      </div>
+    </div>
+    <div class="how-visual">
+      <div class="brand-pill"><div class="brand-dot"></div> Brand voice active</div>
+      <div class="output-preview">
+        <div class="output-label">Listing Description · EN</div>
+        <div class="output-text">Nestled steps from the surf in Santa Teresa's most sought-after enclave, this 3-bed jungle villa offers the rare combination of light, privacy, and proximity to everything that matters...</div>
+      </div>
+      <div class="output-preview">
+        <div class="output-label">Instagram Caption</div>
+        <div class="output-text">🌊 Jungle views. Ocean breeze. Steps from the best break in Santa Teresa. This one won't wait for you. Link in bio. #SantaTeresa #NewListing #CostaRica</div>
+      </div>
+      <div class="output-preview">
+        <div class="output-label">WhatsApp Follow-Up · Lead: Carlos R.</div>
+        <div class="output-text">Hi Carlos — just wanted to follow up on the Santa Teresa property. A similar villa nearby just went under contract. Happy to schedule a private showing this week if timing works.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CORE FEATURES -->
+<section class="features-section" id="features">
+  <div class="features-header">
+    <div>
+      <p class="section-eyebrow">Core Tools — Included in Every Plan</p>
+      <h2 class="section-title">Eight tools.<br>One system.</h2>
+    </div>
+    <p class="section-sub" style="max-width:340px;">Everything a modern real estate agency needs to stay present, professional, and consistent — without a copywriter on payroll.</p>
+  </div>
+  <div class="features-grid">
+    <div class="feature-card">
+      <span class="feature-icon">📦</span>
+      <h3>Listing Kit</h3>
+      <p>Full content package per property — description, headline, highlights, and CTA in one run.</p>
+      <span class="feature-tag">All-in-One</span>
+    </div>
+    <div class="feature-card">
+      <span class="feature-icon">💬</span>
+      <h3>Lead Outreach</h3>
+      <p>Personalized follow-up messages per lead. Inputs their profile, outputs a message that feels handwritten.</p>
+      <span class="feature-tag">Personalized</span>
+    </div>
+    <div class="feature-card">
+      <span class="feature-icon">📲</span>
+      <h3>Social Post</h3>
+      <p>IG, Facebook, and WhatsApp captions with hashtags — tuned to your brand tone and each platform's style.</p>
+      <span class="feature-tag">IG · FB · WhatsApp</span>
+    </div>
+    <div class="feature-card">
+      <span class="feature-icon">✉️</span>
+      <h3>Email Sequence</h3>
+      <p>3-email nurture drip — warm intro, value add, soft close. In your voice, not a generic template.</p>
+      <span class="feature-tag">3-Part Drip</span>
+    </div>
+    <div class="feature-card">
+      <span class="feature-icon">📊</span>
+      <h3>Market Report</h3>
+      <p>Monthly neighbourhood narratives that position your agency as the local expert. Input data, get a polished report.</p>
+      <span class="feature-tag">Monthly Ready</span>
+    </div>
+    <div class="feature-card">
+      <span class="feature-icon">🗺️</span>
+      <h3>Neighbourhood Guide</h3>
+      <p>Lifestyle and area content that sells the location, not just the property. SEO-ready and shareable.</p>
+      <span class="feature-tag">Lifestyle Content</span>
+    </div>
+    <div class="feature-card">
+      <span class="feature-icon">🌐</span>
+      <h3>Translate Content</h3>
+      <p>Any output expanded to Spanish, French, or German. Same brand voice, different language — no re-prompting needed.</p>
+      <span class="feature-tag">EN · ES · FR · DE</span>
+    </div>
+    <div class="feature-card">
+      <span class="feature-icon">🧠</span>
+      <h3>Brand File</h3>
+      <p>The brain behind everything. Your tone, rules, personas, and identity — loaded into every script automatically.</p>
+      <span class="feature-tag">Always Active</span>
+    </div>
+  </div>
+</section>
+
+<!-- UPSELL / ADD-ONS -->
+<section class="upsell-section" id="addons">
+  <div class="upsell-intro">
+    <div>
+      <div class="upsell-badge">Add-On Tools</div>
+      <h2 class="section-title">Go deeper.<br>Sell more.</h2>
+      <p class="section-sub">Premium tools that bolt onto your system. Pick the ones that match your agency's workflow — each one adds a distinct capability your competitors don't have.</p>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:16px;justify-content:center;">
+      <div class="output-preview" style="margin:0;">
+        <div class="output-label">Add-On Pricing</div>
+        <div class="output-text" style="font-size:14px;">Each add-on module is configured and delivered as part of your system. Pricing on request — most add-ons are bundled into the Premium plan.</div>
+      </div>
+      <a href="mailto:vivalancsweert@gmail.com?subject=Agency AI — Add-On Tools Inquiry" class="btn-primary" style="text-align:center;">Ask About Add-Ons</a>
+    </div>
+  </div>
+
+  <div class="upsell-columns">
+    <div>
+      <!-- CLIENT-FACING -->
+      <div class="upsell-category cat-client">
+        <div class="upsell-cat-label">Client-Facing</div>
+        <div class="upsell-grid">
+          <div class="upsell-card">
+            <h4>Buyer Welcome Pack</h4>
+            <p>PDF sent on first inquiry — introduces your agency and sets expectations professionally.</p>
+          </div>
+          <div class="upsell-card">
+            <h4>Offer Letter Writer</h4>
+            <p>From buyer brief to polished offer letter. Professional, fast, and branded.</p>
+          </div>
+          <div class="upsell-card">
+            <h4>Closing Checklist</h4>
+            <p>Steps and deadlines auto-generated per deal. Keep buyers and sellers on track.</p>
+          </div>
+          <div class="upsell-card">
+            <h4>Viewing Notes</h4>
+            <p>Auto-summary after each visit. Capture feedback and follow up faster.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- OPERATIONS -->
+      <div class="upsell-category cat-ops" style="margin-top:48px;">
+        <div class="upsell-cat-label">Operations</div>
+        <div class="upsell-grid">
+          <div class="upsell-card">
+            <h4>Rental Income Calc</h4>
+            <p>ROI summary for investors. Input property data, output a clear income projection.</p>
+          </div>
+          <div class="upsell-card">
+            <h4>Property Comparison</h4>
+            <p>Side-by-side summary of 2–4 properties. Perfect for helping buyers decide.</p>
+          </div>
+          <div class="upsell-card">
+            <h4>Testimonial Polisher</h4>
+            <p>Raw notes turned into polished reviews. Consistent quality across every client story.</p>
+          </div>
+          <div class="upsell-card">
+            <h4>FAQ Auto-Builder</h4>
+            <p>Generates FAQs from listing data and region info. Great for listings pages and PDFs.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div>
+      <!-- AGENT TOOLS -->
+      <div class="upsell-category cat-agent">
+        <div class="upsell-cat-label">Agent Tools</div>
+        <div class="upsell-grid">
+          <div class="upsell-card">
+            <h4>Price Reduction Script</h4>
+            <p>Seller conversation guide for delivering price reduction news professionally.</p>
+          </div>
+          <div class="upsell-card">
+            <h4>Expired Listing Pitch</h4>
+            <p>Re-list outreach for expired or withdrawn properties. Warm, strategic, and branded.</p>
+          </div>
+          <div class="upsell-card">
+            <h4>Counter-Offer Reply</h4>
+            <p>Negotiation wording that's firm but relationship-preserving. Ready in seconds.</p>
+          </div>
+          <div class="upsell-card">
+            <h4>Referral Thank-You</h4>
+            <p>Post-close relationship messages that keep your network warm and generating leads.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- MARKETING -->
+      <div class="upsell-category cat-marketing" style="margin-top:48px;">
+        <div class="upsell-cat-label">Marketing</div>
+        <div class="upsell-grid">
+          <div class="upsell-card">
+            <h4>Video Script Writer</h4>
+            <p>Reel and walkthrough scripts from listing data. Structured, punchy, camera-ready.</p>
+          </div>
+          <div class="upsell-card">
+            <h4>Google / Meta Ad</h4>
+            <p>Ad copy generated directly from listing data. Headline, body, and CTA — done.</p>
+          </div>
+          <div class="upsell-card">
+            <h4>Blog Post Writer</h4>
+            <p>SEO and lifestyle articles that drive organic traffic and establish local authority.</p>
+          </div>
+          <div class="upsell-card">
+            <h4>Newsletter</h4>
+            <p>Monthly digest of listings, market updates, and area content. Consistent and on-brand.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- PRICING -->
+<section class="pricing-section" id="pricing">
+  <p class="section-eyebrow">Simple Pricing</p>
+  <h2 class="section-title">Built for agencies.<br>Priced to make sense.</h2>
+  <p class="section-sub">No per-seat nonsense. No content credit limits. A flat fee for unlimited AI-generated content — in your voice.</p>
+  <div class="pricing-grid">
+    <div class="pricing-card">
+      <p class="plan-name">Starter</p>
+      <div class="plan-price"><sup>$</sup>800</div>
+      <p class="plan-period">one-time setup</p>
+      <p class="plan-desc">Full system setup: brand file configuration, all 8 core scripts installed and tested for your agency.</p>
+      <ul class="plan-features">
+        <li>Brand voice configuration</li>
+        <li>All 8 core content scripts</li>
+        <li>EN + ES bilingual output</li>
+        <li>Organized output folders</li>
+        <li>Onboarding walkthrough</li>
+        <li>30-day email support</li>
+      </ul>
+      <a href="mailto:vivalancsweert@gmail.com?subject=Agency AI — Starter Setup" class="btn-plan btn-plan-ghost">Get Started</a>
+    </div>
+    <div class="pricing-card featured">
+      <div class="featured-badge">Most Popular</div>
+      <p class="plan-name">Growth</p>
+      <div class="plan-price"><sup>$</sup>150</div>
+      <p class="plan-period">per month, after setup</p>
+      <p class="plan-desc">Ongoing updates, new scripts, brand refinements, and priority support as your agency evolves.</p>
+      <ul class="plan-features">
+        <li>Monthly brand tune-ups</li>
+        <li>New script additions</li>
+        <li>Script performance review</li>
+        <li>Priority support</li>
+        <li>Seasonal content packs</li>
+        <li>Add-on tools available</li>
+      </ul>
+      <a href="mailto:vivalancsweert@gmail.com?subject=Agency AI — Growth Plan" class="btn-plan btn-plan-dark">Start Trial Month</a>
+    </div>
+    <div class="pricing-card">
+      <p class="plan-name">Premium</p>
+      <div class="plan-price"><sup>$</sup>250</div>
+      <p class="plan-period">per month, after setup</p>
+      <p class="plan-desc">Full-service AI content management — we run the system, deliver content, and handle every update.</p>
+      <ul class="plan-features">
+        <li>Everything in Growth</li>
+        <li>We operate the system for you</li>
+        <li>All add-on tools included</li>
+        <li>Custom market report narration</li>
+        <li>FR / DE expansion</li>
+        <li>Dedicated account manager</li>
+      </ul>
+      <a href="mailto:vivalancsweert@gmail.com?subject=Agency AI — Premium Plan" class="btn-plan btn-plan-ghost">Talk to Us</a>
+    </div>
+  </div>
+</section>
+
+<!-- WHY -->
+<section class="why-section">
+  <div class="why-grid">
+    <div>
+      <div class="stat-grid">
+        <div class="stat-card"><div class="stat-num">8h</div><div class="stat-label">avg. hours/week saved on content creation</div></div>
+        <div class="stat-card"><div class="stat-num">6×</div><div class="stat-label">more content published per listing</div></div>
+        <div class="stat-card"><div class="stat-num">100%</div><div class="stat-label">brand-consistent across every agent and channel</div></div>
+        <div class="stat-card"><div class="stat-num">2min</div><div class="stat-label">to generate a complete listing content kit</div></div>
+      </div>
+    </div>
+    <div class="why-points">
+      <p class="section-eyebrow">Why It Works</p>
+      <h2 class="section-title" style="font-size: clamp(28px, 2.8vw, 42px);">This isn't ChatGPT.<br>It's your agency's brain.</h2>
+      <div class="why-point">
+        <h4>Your voice, not a template</h4>
+        <p>Every script is loaded with your agency's brand file — tone rules, vocabulary, audience language. The AI doesn't guess what sounds like you. It knows.</p>
+      </div>
+      <div class="why-point">
+        <h4>Built for how agents actually work</h4>
+        <p>Agents don't have time for prompts. These are purpose-built scripts: input listing details, get content. No fiddling with AI, no prompt engineering.</p>
+      </div>
+      <div class="why-point">
+        <h4>Scales with your listings</h4>
+        <p>Whether you have 5 listings or 50, the system outputs the same quality. Every property gets a full content kit — not a rushed copy-paste job.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CTA BAND -->
+<div class="cta-band">
+  <h2>Ready to set up your system?</h2>
+  <p>Get in touch and we'll configure Agency AI around your brand in 48 hours.</p>
+  <a href="mailto:vivalancsweert@gmail.com?subject=Agency AI — Let's get started" class="btn-black">Email Us to Get Started</a>
+</div>
+
+<!-- FOOTER -->
+<footer>
+  <div>
+    <div class="footer-brand">Agency<span>AI</span></div>
+    <p style="margin-top:8px;">Real estate content infrastructure. Built for agencies that take their brand seriously.</p>
+  </div>
+  <p>Questions? <a href="mailto:vivalancsweert@gmail.com" style="color:#c8993a;text-decoration:none;">vivalancsweert@gmail.com</a></p>
+</footer>
+
+<script>
+  document.querySelectorAll('a[href^="#"]').forEach(a => {
+    a.addEventListener('click', e => {
+      e.preventDefault();
+      const t = document.querySelector(a.getAttribute('href'));
+      if (t) t.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+  });
+  const obs = new IntersectionObserver(entries => {
+    entries.forEach(e => { if (e.isIntersecting) { e.target.style.opacity='1'; e.target.style.transform='translateY(0)'; } });
+  }, { threshold: 0.08 });
+  document.querySelectorAll('.feature-card,.stat-card,.pricing-card,.why-point,.output-preview,.upsell-card').forEach(el => {
+    el.style.opacity='0'; el.style.transform='translateY(20px)'; el.style.transition='opacity 0.5s ease,transform 0.5s ease';
+    obs.observe(el);
+  });
+</script>
+</body>
+</html>
